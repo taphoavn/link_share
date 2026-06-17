@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GA4 UTM Generator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#1877f2,#42a5f5);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:700px;
+    background:#fff;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 20px 40px rgba(0,0,0,.15);
+}
+
+.title{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.title h1{
+    color:#1877f2;
+    font-size:28px;
+}
+
+.title p{
+    color:#666;
+    margin-top:5px;
+}
+
+.form-group{
+    margin-bottom:18px;
+}
+
+label{
+    display:block;
+    font-weight:600;
+    margin-bottom:8px;
+    color:#333;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border:2px solid #e5e7eb;
+    border-radius:12px;
+    font-size:15px;
+    transition:.3s;
+}
+
+input:focus{
+    outline:none;
+    border-color:#1877f2;
+}
+
+button{
+    width:100%;
+    border:none;
+    background:#1877f2;
+    color:#fff;
+    padding:15px;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#1565d8;
+}
+
+.result{
+    margin-top:25px;
+    padding:18px;
+    border-radius:12px;
+    background:#f7f9fc;
+    border:1px solid #e5e7eb;
+}
+
+.result-title{
+    font-weight:700;
+    margin-bottom:10px;
+}
+
+.output{
+    word-break:break-all;
+    color:#1877f2;
+    font-size:14px;
+    line-height:1.6;
+}
+
+.copy-btn{
+    margin-top:15px;
+    background:#22c55e;
+}
+
+.copy-btn:hover{
+    background:#16a34a;
+}
+
+.success{
+    text-align:center;
+    color:#16a34a;
+    margin-top:10px;
+    display:none;
+}
+
+@media(max-width:768px){
+    .container{
+        padding:18px;
+    }
+
+    .title h1{
+        font-size:22px;
+    }
+
+    input{
+        font-size:16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="title">
+        <h1>GA4 UTM Generator</h1>
+        <p>Tạo link theo dõi Facebook / Social / Campaign</p>
+    </div>
+
+    <div class="form-group">
+        <label>Link gốc</label>
+        <input
+            id="baseUrl"
+            type="text"
+            placeholder="https://vtcnews.vn/..."
+        >
+    </div>
+
+    <div class="form-group">
+        <label>utm_source</label>
+        <input
+            id="source"
+            type="text"
+            value="facebook"
+        >
+    </div>
+
+    <div class="form-group">
+        <label>utm_medium</label>
+        <input
+            id="medium"
+            type="text"
+            value="social"
+        >
+    </div>
+
+    <div class="form-group">
+        <label>utm_campaign</label>
+        <input
+            id="campaign"
+            type="text"
+            value="khaianh"
+        >
+    </div>
+
+    <button onclick="generateUrl()">
+        Tạo Link UTM
+    </button>
+
+    <div class="result">
+        <div class="result-title">
+            Link kết quả
+        </div>
+
+        <div id="result" class="output">
+            Chưa tạo link...
+        </div>
+
+        <button class="copy-btn" onclick="copyLink()">
+            Copy Link
+        </button>
+
+        <div id="success" class="success">
+            ✓ Đã copy vào clipboard
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+function generateUrl(){
+
+    const baseUrl = document.getElementById('baseUrl').value.trim();
+    const source = document.getElementById('source').value.trim();
+    const medium = document.getElementById('medium').value.trim();
+    const campaign = document.getElementById('campaign').value.trim();
+
+    if(!baseUrl){
+        alert('Vui lòng nhập link gốc');
+        return;
+    }
+
+    try{
+
+        const url = new URL(baseUrl);
+
+        url.searchParams.set('utm_source', source);
+        url.searchParams.set('utm_medium', medium);
+        url.searchParams.set('utm_campaign', campaign);
+
+        document.getElementById('result').textContent = url.toString();
+
+    }catch(e){
+
+        alert('Link không hợp lệ');
+
+    }
+}
+
+function copyLink(){
+
+    const text = document.getElementById('result').textContent;
+
+    if(
+        !text ||
+        text === 'Chưa tạo link...'
+    ){
+        return;
+    }
+
+    navigator.clipboard.writeText(text);
+
+    const success = document.getElementById('success');
+
+    success.style.display = 'block';
+
+    setTimeout(function(){
+        success.style.display = 'none';
+    },2000);
+}
+</script>
+
+</body>
+</html>
